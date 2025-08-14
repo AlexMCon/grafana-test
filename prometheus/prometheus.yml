@@ -1,0 +1,56 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'railway-cluster'
+
+scrape_configs:
+  # PostgreSQL Primary Node
+  - job_name: 'postgres-primary'
+    static_configs:
+      - targets: ['$POSTGRES_PRIMARY_EXPORTER_URL']
+        labels:
+          instance: 'pg-0'
+          role: 'primary'
+    scrape_interval: 10s
+    scrape_timeout: 5s
+
+  # PostgreSQL Replica 1
+  - job_name: 'postgres-replica-1'
+    static_configs:
+      - targets: ['$POSTGRES_REPLICA1_EXPORTER_URL']
+        labels:
+          instance: 'pg-1'
+          role: 'replica'
+    scrape_interval: 10s
+    scrape_timeout: 5s
+
+  # PostgreSQL Replica 2
+  - job_name: 'postgres-replica-2'
+    static_configs:
+      - targets: ['$POSTGRES_REPLICA2_EXPORTER_URL']
+        labels:
+          instance: 'pg-2'
+          role: 'replica'
+    scrape_interval: 10s
+    scrape_timeout: 5s
+
+  # Fastify API Service
+  - job_name: 'fastify-api'
+    static_configs:
+      - targets: ['$FASTIFY_API_URL']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+    scrape_timeout: 5s
+
+  # PGPool (if metrics endpoint available)
+  - job_name: 'pgpool'
+    static_configs:
+      - targets: ['$PGPOOL_METRICS_URL']
+    scrape_interval: 15s
+    scrape_timeout: 5s
+
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']

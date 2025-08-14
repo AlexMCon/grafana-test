@@ -1,0 +1,32 @@
+CLAUDE.md
+DEPLOYMENT.md
+
+# Environment files
+.env
+.env.locals
+.env.production
+
+# Docker volumes
+prometheus-data/
+grafana-data/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor directories
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# Backup files
+*.bak
+*.backup

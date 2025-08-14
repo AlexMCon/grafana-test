@@ -1,0 +1,44 @@
+[build]
+builder = "DOCKERFILE"
+
+[[services]]
+name = "prometheus"
+source = "prometheus"
+
+[services.prometheus.deploy]
+numReplicas = 1
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10
+
+[[services.prometheus.volumes]]
+name = "prometheus-data"
+mountPath = "/prometheus"
+
+[services.prometheus.healthcheck]
+type = "http"
+path = "/-/healthy"
+port = 9090
+interval = 30
+timeout = 5
+retries = 3
+
+[[services]]
+name = "grafana"
+source = "grafana"
+
+[services.grafana.deploy]
+numReplicas = 1
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10
+
+[[services.grafana.volumes]]
+name = "grafana-data"
+mountPath = "/var/lib/grafana"
+
+[services.grafana.healthcheck]
+type = "http"
+path = "/api/health"
+port = 3000
+interval = 30
+timeout = 5
+retries = 3

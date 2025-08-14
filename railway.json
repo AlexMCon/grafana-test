@@ -1,0 +1,62 @@
+{
+  "$schema": "https://railway.app/railway.schema.json",
+  "deploy": {
+    "numReplicas": 1,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+  },
+  "services": [
+    {
+      "name": "prometheus",
+      "source": {
+        "type": "docker",
+        "context": "./prometheus"
+      },
+      "deploy": {
+        "numReplicas": 1,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "volumes": [
+        {
+          "name": "prometheus-data",
+          "mountPath": "/prometheus"
+        }
+      ],
+      "healthcheck": {
+        "type": "http",
+        "path": "/-/healthy",
+        "port": 9090,
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3
+      }
+    },
+    {
+      "name": "grafana",
+      "source": {
+        "type": "docker",
+        "context": "./grafana"
+      },
+      "deploy": {
+        "numReplicas": 1,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "volumes": [
+        {
+          "name": "grafana-data",
+          "mountPath": "/var/lib/grafana"
+        }
+      ],
+      "healthcheck": {
+        "type": "http",
+        "path": "/api/health",
+        "port": 3000,
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3
+      }
+    }
+  ]
+}

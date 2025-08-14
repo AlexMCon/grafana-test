@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  prometheus:
+    build:
+      context: ./prometheus
+      dockerfile: Dockerfile
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - prometheus-data:/prometheus
+    environment:
+      # For local testing, replace with actual Railway service URLs
+      - POSTGRES_PRIMARY_EXPORTER_URL=host.docker.internal:9187
+      - POSTGRES_REPLICA1_EXPORTER_URL=host.docker.internal:9188
+      - POSTGRES_REPLICA2_EXPORTER_URL=host.docker.internal:9189
+      - FASTIFY_API_URL=host.docker.internal:3000
+      - PGPOOL_METRICS_URL=host.docker.internal:9719
+    restart: unless-stopped
+    networks:
+      - monitoring
+
+  grafana:
+    build:
+      context: ./grafana
+      dockerfile: Dockerfile
+    container_name: grafana
+    ports:
+      - "3001:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SERVER_ROOT_URL=http://localhost:3001
+      - PROMETHEUS_URL=http://prometheus:9090
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - monitoring
+
+volumes:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  monitoring:
+    driver: bridge
